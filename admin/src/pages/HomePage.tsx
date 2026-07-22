@@ -70,32 +70,34 @@ const HomePage = () => {
         }
       />
       <Layouts.Content>
-        <Box paddingLeft={10} paddingRight={10}>
-          <Tabs.Root value={activeTab} onValueChange={handleTabChange}>
-            <Tabs.List aria-label="IndexNow settings">
-              <Tabs.Trigger value="setup">
-                {formatMessage({ id: getTranslation('tabs.setup'), defaultMessage: 'Setup' })}
-              </Tabs.Trigger>
-              <Tabs.Trigger value="routes">
-                {formatMessage({ id: getTranslation('tabs.routes'), defaultMessage: 'Routes' })}
-              </Tabs.Trigger>
-              <Tabs.Trigger value="history">
-                {formatMessage({ id: getTranslation('tabs.history'), defaultMessage: 'History' })}
-              </Tabs.Trigger>
-            </Tabs.List>
-            <Box paddingTop={6}>
-              <Tabs.Content value="setup">
-                <SetupTab />
-              </Tabs.Content>
-              <Tabs.Content value="routes">
-                <RoutesTab />
-              </Tabs.Content>
-              <Tabs.Content value="history">
-                <HistoryTab />
-              </Tabs.Content>
+        <Tabs.Root value={activeTab} onValueChange={handleTabChange}>
+          <Tabs.List aria-label="IndexNow settings">
+            <Tabs.Trigger value="setup">
+              {formatMessage({ id: getTranslation('tabs.setup'), defaultMessage: 'Setup' })}
+            </Tabs.Trigger>
+            <Tabs.Trigger value="routes">
+              {formatMessage({ id: getTranslation('tabs.routes'), defaultMessage: 'Routes' })}
+            </Tabs.Trigger>
+            <Tabs.Trigger value="history">
+              {formatMessage({ id: getTranslation('tabs.history'), defaultMessage: 'History' })}
+            </Tabs.Trigger>
+          </Tabs.List>
+          <Tabs.Content value="setup">
+            <Box padding={6}>
+              <SetupTab />
             </Box>
-          </Tabs.Root>
-        </Box>
+          </Tabs.Content>
+          <Tabs.Content value="routes">
+            <Box padding={6}>
+              <RoutesTab />
+            </Box>
+          </Tabs.Content>
+          <Tabs.Content value="history">
+            <Box padding={6}>
+              <HistoryTab />
+            </Box>
+          </Tabs.Content>
+        </Tabs.Root>
       </Layouts.Content>
     </Page.Main>
   );
