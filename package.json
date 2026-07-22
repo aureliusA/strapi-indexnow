@@ -58,12 +58,12 @@
   },
   "strapi": {
     "kind": "plugin",
-    "name": "indexnow",
-    "displayName": "Indexnow",
-    "description": "Indexnow configuration."
+    "name": "strapi-indexnow",
+    "displayName": "Indexnow Strapi Plugin",
+    "description": "Indexnow configuration plugin for strapi."
   },
-  "name": "indexnow",
-  "description": "Indexnow configuration.",
+  "name": "strapi-indexnow",
+  "description": "Indexnow configuration plugin for strapi",
   "license": "MIT",
   "author": "aureliusA <teoruz6@gmail.com>"
 }
