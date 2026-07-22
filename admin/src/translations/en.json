@@ -1,0 +1,10 @@
+{
+  "plugin.name": "IndexNow",
+  "plugin.subtitle": "Notify search engines when your content is published",
+  "tabs.setup": "Setup",
+  "tabs.routes": "Routes",
+  "tabs.history": "History",
+  "reindex.button": "Reindex all",
+  "setup.key.title": "API key",
+  "setup.regenerate.confirm": "Regenerating the key invalidates the current file. You must redeploy the new {key}.txt before search engines accept submissions again. Continue?"
+}

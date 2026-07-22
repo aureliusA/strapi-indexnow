@@ -1,0 +1,4 @@
+# indexnow
+
+Indexnow configuration.
+я
