@@ -1,5 +1,5 @@
 {
-  "version": "0.0.3",
+  "version": "0.0.4",
   "keywords": [],
   "type": "commonjs",
   "exports": {
@@ -56,7 +56,7 @@
   },
   "strapi": {
     "kind": "plugin",
-    "name": "strapi-indexnow",
+    "name": "indexnow",
     "displayName": "Indexnow Strapi Plugin",
     "description": "Indexnow configuration plugin for strapi."
   },
