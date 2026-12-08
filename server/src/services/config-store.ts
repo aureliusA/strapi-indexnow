@@ -56,6 +56,17 @@ const configStore = ({ strapi }: { strapi: Core.Strapi }) => {
       return ((await store().get({ key: STORE_HISTORY })) as HistoryEntry[] | null) ?? [];
     },
 
+    async getHistoryPage(
+      page: number,
+      pageSize: number,
+    ): Promise<{ entries: HistoryEntry[]; total: number }> {
+      const list = await this.getHistory();
+      return {
+        entries: list.slice((page - 1) * pageSize, page * pageSize),
+        total: list.length,
+      };
+    },
+
     async addHistory(entry: HistoryEntry): Promise<void> {
       const list = await this.getHistory();
       list.unshift(entry);

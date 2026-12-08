@@ -5,6 +5,7 @@ import type {
   ContentTypeInfo,
   GenerateKeyResult,
   HistoryEntry,
+  HistoryPage,
   IndexNowSettings,
   PreviewResult,
   ReindexResult,
@@ -54,9 +55,9 @@ export const useIndexNowApi = () => {
         const { data } = await post(`${BASE}/preview`, { uid, routePattern });
         return data.data;
       },
-      getHistory: async (): Promise<HistoryEntry[]> => {
-        const { data } = await get(`${BASE}/history`);
-        return data.data;
+      getHistory: async (page: number, pageSize: number): Promise<HistoryPage> => {
+        const { data } = await get(`${BASE}/history?page=${page}&pageSize=${pageSize}`);
+        return data;
       },
       clearHistory: async (): Promise<HistoryEntry[]> => {
         const { data } = await del(`${BASE}/history`);

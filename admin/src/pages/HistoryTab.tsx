@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import {
   Badge,
   Box,
@@ -16,10 +16,12 @@ import {
   Typography,
 } from '@strapi/design-system';
 import { ChevronDown, ChevronRight, Trash } from '@strapi/icons';
-import { useNotification } from '@strapi/strapi/admin';
+import { Pagination, useNotification, useQueryParams } from '@strapi/strapi/admin';
 
 import { useIndexNowApi } from '../api/useIndexNowApi';
 import type { HistoryEntry } from '../types';
+
+const DEFAULT_PAGE_SIZE = 25;
 
 const formatResponse = (entry: HistoryEntry): string => {
   const { response } = entry;
@@ -50,10 +52,21 @@ const HistoryTab = () => {
   const { toggleNotification } = useNotification();
   const api = useIndexNowApi();
 
+  // Page and page size live in the URL, set by Strapi's Pagination below. Other params
+  // (the active tab) are kept when writing them back.
+  const [{ query }, setQuery] = useQueryParams<{ page?: string; pageSize?: string }>();
+  const page = Number(query.page) || 1;
+  const pageSize = Number(query.pageSize) || DEFAULT_PAGE_SIZE;
+
   const [entries, setEntries] = useState<HistoryEntry[]>([]);
+  const [pageCount, setPageCount] = useState(0);
+  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [clearing, setClearing] = useState(false);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
+
+  // Only the latest request may update the table: an older, slower response is dropped.
+  const latestRequest = useRef(0);
 
   const toggleExpanded = (id: string) =>
     setExpanded((prev) => {
@@ -64,18 +77,43 @@ const HistoryTab = () => {
     });
 
   useEffect(() => {
+    const requestId = ++latestRequest.current;
     api
-      .getHistory()
-      .then(setEntries)
+      .getHistory(page, pageSize)
+      .then((result) => {
+        if (requestId !== latestRequest.current) return;
+        setEntries(result.data);
+        setPageCount(result.meta.pagination.pageCount);
+        setTotal(result.meta.pagination.total);
+        // The current page may have emptied (e.g. history cleared elsewhere): go to the last page with rows.
+        const lastPage = result.meta.pagination.pageCount;
+        if (lastPage > 0 && page > lastPage) {
+          setQuery({ ...query, page: String(lastPage) });
+        }
+      })
       .catch(() => toggleNotification({ type: 'danger', message: 'Failed to load history' }))
       .finally(() => setLoading(false));
-  }, [api, toggleNotification]);
+    // query/setQuery/toggleNotification are stable enough here: refetch only on page or size change.
+  }, [api, page, pageSize]);
+
+  // Expanded rows belong to a page: reset them when the page or page size changes.
+  useEffect(() => {
+    setExpanded(new Set());
+  }, [page, pageSize]);
 
   const handleClear = async () => {
     setClearing(true);
     try {
       await api.clearHistory();
       setEntries([]);
+      setPageCount(0);
+      setTotal(0);
+      setExpanded(new Set());
+      // Back to page 1 with the default page size; other params (the active tab) stay.
+      const next = { ...query } as Record<string, string | undefined>;
+      delete next.page;
+      delete next.pageSize;
+      setQuery(next);
       toggleNotification({ type: 'success', message: 'History cleared' });
     } catch {
       toggleNotification({ type: 'danger', message: 'Failed to clear history' });
@@ -92,7 +130,7 @@ const HistoryTab = () => {
     );
   }
 
-  if (entries.length === 0) {
+  if (total === 0) {
     return (
       <Box paddingTop={4}>
         <EmptyStateLayout content="No submissions yet. Reindexing or publishing mapped content will appear here." />
@@ -190,6 +228,13 @@ const HistoryTab = () => {
           })}
         </Tbody>
       </Table>
+
+      <Box paddingTop={4}>
+        <Pagination.Root pageCount={pageCount} total={total} defaultPageSize={DEFAULT_PAGE_SIZE}>
+          <Pagination.PageSize options={['10', '25', '50', '100']} />
+          <Pagination.Links />
+        </Pagination.Root>
+      </Box>
     </Flex>
   );
 };
