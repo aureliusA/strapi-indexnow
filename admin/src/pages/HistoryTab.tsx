@@ -59,8 +59,7 @@ const HistoryTab = () => {
   const pageSize = Number(query.pageSize) || DEFAULT_PAGE_SIZE;
 
   const [entries, setEntries] = useState<HistoryEntry[]>([]);
-  const [pageCount, setPageCount] = useState(0);
-  const [total, setTotal] = useState(0);
+  const [pagination, setPagination] = useState({ pageCount: 0, total: 0 });
   const [loading, setLoading] = useState(true);
   const [clearing, setClearing] = useState(false);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
@@ -82,18 +81,17 @@ const HistoryTab = () => {
       .getHistory(page, pageSize)
       .then((result) => {
         if (requestId !== latestRequest.current) return;
+        const { pageCount, total } = result.meta.pagination;
         setEntries(result.data);
-        setPageCount(result.meta.pagination.pageCount);
-        setTotal(result.meta.pagination.total);
-        // The current page may have emptied (e.g. history cleared elsewhere): go to the last page with rows.
-        const lastPage = result.meta.pagination.pageCount;
-        if (lastPage > 0 && page > lastPage) {
-          setQuery({ ...query, page: String(lastPage) });
+        setPagination({ pageCount, total });
+        // A page past the end (e.g. an old link): go to the last page with rows.
+        if (pageCount > 0 && page > pageCount) {
+          setQuery({ page: String(pageCount) });
         }
       })
       .catch(() => toggleNotification({ type: 'danger', message: 'Failed to load history' }))
       .finally(() => setLoading(false));
-    // query/setQuery/toggleNotification are stable enough here: refetch only on page or size change.
+    // Refetch only on page or size change; setQuery and toggleNotification are not data.
   }, [api, page, pageSize]);
 
   // Expanded rows belong to a page: reset them when the page or page size changes.
@@ -108,8 +106,7 @@ const HistoryTab = () => {
     try {
       await api.clearHistory();
       setEntries([]);
-      setPageCount(0);
-      setTotal(0);
+      setPagination({ pageCount: 0, total: 0 });
       setExpanded(new Set());
       // Back to page 1; setQuery merges, so the page size and the active tab stay.
       setQuery({ page: '1' });
@@ -129,7 +126,7 @@ const HistoryTab = () => {
     );
   }
 
-  if (total === 0) {
+  if (pagination.total === 0) {
     return (
       <Box paddingTop={4}>
         <EmptyStateLayout content="No submissions yet. Reindexing or publishing mapped content will appear here." />
@@ -229,7 +226,11 @@ const HistoryTab = () => {
       </Table>
 
       <Box paddingTop={4}>
-        <Pagination.Root pageCount={pageCount} total={total} defaultPageSize={DEFAULT_PAGE_SIZE}>
+        <Pagination.Root
+          pageCount={pagination.pageCount}
+          total={pagination.total}
+          defaultPageSize={DEFAULT_PAGE_SIZE}
+        >
           <Pagination.PageSize options={['10', '25', '50', '100']} />
           <Pagination.Links />
         </Pagination.Root>
