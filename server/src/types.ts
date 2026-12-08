@@ -15,6 +15,18 @@ export type RouteMapping = {
   enabled: boolean;
 };
 
+export type Pagination = {
+  page: number;
+  pageSize: number;
+  pageCount: number;
+  total: number;
+};
+
+export type HistoryPage = {
+  data: HistoryEntry[];
+  meta: { pagination: Pagination };
+};
+
 export type HistoryEntry = {
   id: string;
   date: string;

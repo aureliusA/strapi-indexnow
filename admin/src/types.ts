@@ -44,6 +44,13 @@ export type ReindexResult = {
 
 export type MappingError = { id: string; message: string };
 
+export type Pagination = {
+  page: number;
+  pageSize: number;
+  pageCount: number;
+  total: number;
+};
+
 export type HistoryEntry = {
   id: string;
   date: string;
@@ -55,4 +62,9 @@ export type HistoryEntry = {
     batches?: { host: string; count: number; status: number }[];
     error?: string;
   };
+};
+
+export type HistoryPage = {
+  data: HistoryEntry[];
+  meta: { pagination: Pagination };
 };
