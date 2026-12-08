@@ -103,17 +103,16 @@ const HistoryTab = () => {
 
   const handleClear = async () => {
     setClearing(true);
+    // Drop any page request still in flight so it cannot bring cleared rows back.
+    latestRequest.current++;
     try {
       await api.clearHistory();
       setEntries([]);
       setPageCount(0);
       setTotal(0);
       setExpanded(new Set());
-      // Back to page 1 with the default page size; other params (the active tab) stay.
-      const next = { ...query } as Record<string, string | undefined>;
-      delete next.page;
-      delete next.pageSize;
-      setQuery(next);
+      // Back to page 1; setQuery merges, so the page size and the active tab stay.
+      setQuery({ page: '1' });
       toggleNotification({ type: 'success', message: 'History cleared' });
     } catch {
       toggleNotification({ type: 'danger', message: 'Failed to clear history' });
